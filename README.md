@@ -1,135 +1,102 @@
-# Clinware SWE Intern Assessment: Stack Inspector
+# Stack Inspector
 
-**Time: 60 minutes of work + 15 minutes for setup and submission.** Submissions close **75 minutes after the start time in your email**, and late submissions are not accepted. AI tools (ChatGPT, Copilot, Cursor, Claude, ...) are allowed.
+Stack Inspector is a full-stack web application that allows users to visualize and interact with a stack of signed 64-bit integers. It provides a simple and interactive interface to perform stack operations while displaying the current stack state in real time.
 
-## What you are building
+## Tech Stack
 
-A small full-stack app for working with a stack of signed 64-bit integers:
+**Frontend**
+- React.js
+- Vite
+- JavaScript
+- Tailwind CSS
 
-- a **Quarkus (Java 21) API** that owns the stack, in `api/`
-- a **React UI** (Vite + Tailwind CSS) that shows the stack visually and lets a user operate it, in `ui/`
+**Backend**
+- Java 21
+- Quarkus
+- REST API
+- Maven
 
-The starter code gives you project setup, a run script and a bare screen. **Most of the work is yours to write.** The starter code is not guaranteed to be correct: if something you didn't write misbehaves, finding and fixing it is part of the task.
+## Features
 
-## Prerequisites
+- **Push:** Add an integer value to the top of the stack.
+- **Pop:** Remove and display the top element.
+- **Peek:** View the top element without removing it.
+- **Minimum:** Find the minimum value currently present in the stack.
+- **Stack Visualization:** Display elements vertically with the top element clearly highlighted.
+- **Size Tracking:** Display the current number of elements.
+- **Clear Stack:** Remove all elements from the stack.
+- **Input Validation:** Handle invalid inputs and values outside the 64-bit integer range.
+- **Error Handling:** Display meaningful messages for invalid operations and empty-stack conditions.
 
-- JDK 21 or newer
-- (Maven is not needed: the project ships with the Maven wrapper `api/mvnw`)
-- Node.js 20+
+## Project Structure
 
-## Running
-
-```bash
-./make.sh          # starts the API and the UI; open the URL Vite prints (usually http://localhost:5173)
-./make.sh test     # runs the backend tests
+```text
+stack-inspector/
+│
+├── api/
+│   └── src/
+│       └── main/
+│           └── java/
+│               └── ...
+│
+├── ui/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── vite.config.js
+│
+├── make.sh
+├── README.md
+└── SUBMISSION.md
 ```
 
-**Windows:** run `./make.sh` from **Git Bash** or **WSL**. Or start the two apps yourself in two terminals:
+## Getting Started
 
-```bat
+### Prerequisites
+
+- Java 21 or newer
+- Node.js 20 or newer
+- npm
+
+### Run the Backend
+
+```bash
 cd api
 mvnw.cmd quarkus:dev
 ```
 
-```bat
+The backend runs at `http://localhost:8080`.
+
+### Run the Frontend
+
+Open another terminal:
+
+```bash
 cd ui
 npm install
 npm run dev
 ```
 
-Ports: the API listens on **8080**, the UI on **5173** (Vite picks the next free port if 5173 is busy). Free port 8080 before starting.
+The frontend runs at `http://localhost:5173`.
 
-The provided tests fail until you implement `MinStack` and the endpoints. That is expected.
+## API Endpoints
 
-## Rules
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/stack` | Get current stack state |
+| POST | `/api/stack/push` | Push an element |
+| POST | `/api/stack/pop` | Remove the top element |
+| GET | `/api/stack/peek` | View the top element |
+| GET | `/api/stack/min` | Get the minimum element |
+| DELETE | `/api/stack` | Clear the stack |
 
-1. **No built-in or third-party data structures for the stack.** Do not use `ArrayList`, `LinkedList`, `Stack`, `Deque`, `ArrayDeque`, `PriorityQueue` or anything else from `java.util` (or any library) to hold or order the stack's values. Plain Java arrays (`long[]`, `int[]`) are allowed. Write the storage, growth and min-tracking yourself in `MinStack.java` (helper classes are fine).
-2. **Complexity:** `push`, `pop`, `peek`, `min` and `size` must be O(1). `push` may be amortised O(1). The stack has no fixed capacity.
-3. **Values are signed 64-bit integers**, from -9223372036854775808 to 9223372036854775807. Every value must survive the round trip UI → API → UI exactly.
-4. The API must give correct results when **several requests arrive at the same time**.
-5. Keep the API contract below exactly. We test it automatically.
+## Data Structure
 
-## Part 1: Backend (`api/`)
+The application uses a custom stack implementation with array-based storage and minimum-value tracking.
 
-- Implement every method of `MinStack` (keep the public signatures).
-- Implement every endpoint in the contract below in `StackResource`.
+Stack operations such as push, pop, peek and minimum retrieval are designed to work in O(1) time, with amortized O(1) insertion when the internal array grows.
 
-## Part 2: UI (`ui/`)
+## Author
 
-The screen must let a user:
+Arya Kale
 
-- push a value (with input validation and a clear message for bad input)
-- pop, and show which value was popped
-- see the whole stack drawn as a vertical stack, **top at the top**, with the top element clearly marked
-- see the current **minimum**, highlighted in the stack, and the **size**
-- clear the stack
-- see a clear message when an operation fails (for example, popping an empty stack)
-
-The screen must always match what the server holds, even if the user clicks quickly or an operation fails.
-
-**UI/UX quality:** the screen should be clean and easy to use. It doesn't need to be beautiful, but it shouldn't look broken or unfinished either. We look for a clear layout, a stack that actually looks like a stack, obvious feedback (loading, success, errors), buttons disabled when an action isn't possible, and sensible keyboard use (Enter pushes). Don't spend more than about 10 minutes on styling.
-
-**Tailwind CSS v4 is already set up** in `ui/`: use utility classes (`className="rounded-lg bg-indigo-600 ..."`) directly in your JSX. You may use plain CSS instead, or add a UI component library if you prefer. The no-built-in-collections rule applies only to the backend stack, not to UI libraries.
-
-## API contract
-
-Base path: `/api/stack`. All bodies are JSON. **All stack values are sent and returned as JSON strings** (for example `"42"`, `"-7"`), never as JSON numbers.
-
-A valid value string is a canonical decimal integer: an optional `-`, then digits, with no leading zeros, no spaces, no `+`, no decimal point and no exponent. `"0"` is valid, `"-0"` is not. It must be within the signed 64-bit range.
-
-### State object
-
-Returned by most endpoints:
-
-```json
-{
-  "items": ["5", "2", "8"],
-  "size": 3,
-  "top": "8",
-  "min": "2"
-}
-```
-
-`items` is ordered **bottom first, top last**. For an empty stack: `"items": []`, `"size": 0`, `"top": null`, `"min": null`.
-
-### Error object
-
-```json
-{ "error": "STACK_EMPTY", "message": "Cannot pop: the stack is empty" }
-```
-
-| `error` code    | HTTP status | When |
-|-----------------|-------------|------|
-| `INVALID_VALUE` | 400         | Body missing, value missing, value not a string, value not canonical, or out of 64-bit range |
-| `STACK_EMPTY`   | 409         | `pop`, `peek` or `min` on an empty stack |
-
-`message` is free text for humans.
-
-### Endpoints
-
-| Method | Path               | Request body        | Success response                       |
-|--------|--------------------|---------------------|----------------------------------------|
-| GET    | `/api/stack`       | none                | 200 + state                            |
-| POST   | `/api/stack/push`  | `{"value": "42"}`   | 200 + state                            |
-| POST   | `/api/stack/pop`   | none                | 200 + `{"popped": "42", "state": {...}}` |
-| GET    | `/api/stack/peek`  | none                | 200 + `{"value": "42"}`                |
-| GET    | `/api/stack/min`   | none                | 200 + `{"value": "7"}`                 |
-| DELETE | `/api/stack`       | none                | 200 + state (empty)                    |
-
-## What to submit
-
-Zip the whole `stack-inspector/` folder **without** `node_modules/`, `ui/dist/` and `api/target/`, and upload it through the submission form linked in your email, selecting **Software Engineering Intern** as the role. Include a completed `SUBMISSION.md` (template provided). We use it in your technical interview, so be honest and specific.
-
-**You can submit only once.** Your first submission is final, so check your zip (and that `SUBMISSION.md` is filled in) before you press Submit. Leave a few minutes for the upload.
-
-## How you are assessed
-
-- **Correctness**, checked by our own automated test suite (which is larger than the tests you are given)
-- **Edge cases and robustness**, in both the API and the UI
-- **Code quality**: clear, simple and well structured
-- **Following the rules**: complexity, no built-in collections, the 64-bit contract
-- **`SUBMISSION.md`**: what you found, what you decided, and how you used AI
-
-Passing the provided tests is not the same as being correct. Test your work by running it.
-
-Good luck!
